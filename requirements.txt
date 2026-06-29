@@ -1,0 +1,37 @@
+# ── Web framework ──────────────────────────────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+gunicorn==22.0.0
+python-multipart==0.0.19
+email-validator==2.2.0          # required by Pydantic EmailStr
+
+# ── Database ────────────────────────────────────────────────────────────────────
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+pgvector==0.3.6
+
+# ── Auth ────────────────────────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+bcrypt==5.0.0                   # used directly — passlib is incompatible with bcrypt>=4.0 on Python 3.13
+
+# ── Config ──────────────────────────────────────────────────────────────────────
+pydantic-settings==2.6.1
+python-dotenv==1.0.1
+
+# ── Google AI (Gemini for LLM + Vision OCR + Embeddings — zero binary deps) ────
+google-genai==1.18.0
+
+# ── Document extraction (pure Python — NO system binaries needed) ────────────────
+pypdf==5.1.0          # text-based PDF extraction
+python-docx==1.1.2    # DOCX extraction
+Pillow==11.1.0        # image handling / preprocessing
+
+# ── File type detection (100% pure Python, zero system deps) ──────────────────
+filetype==1.2.0            # MIME detection from magic bytes — no libmagic OS library needed
+
+# ── Utilities ────────────────────────────────────────────────────────────────────
+httpx==0.28.1
+aiofiles==24.1.0
+structlog==24.4.0
+tenacity==9.0.0

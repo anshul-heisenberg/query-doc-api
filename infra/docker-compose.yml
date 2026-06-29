@@ -1,0 +1,51 @@
+services:
+  # ── PostgreSQL + pgvector ─────────────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: querydoc_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: querydoc
+      POSTGRES_PASSWORD: querydoc
+      POSTGRES_DB: querydoc
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querydoc -d querydoc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── QueryDoc FastAPI backend ───────────────────────────────────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: querydoc_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://querydoc:querydoc@postgres:5432/querydoc
+      APP_ENV: development
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-dev-secret-key-change-in-prod}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-2.5-flash-lite-preview-06-17}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-text-embedding-004}
+      UPLOAD_MAX_SIZE_MB: ${UPLOAD_MAX_SIZE_MB:-20}
+      STORAGE_BASE_PATH: /app/storage/uploads-private
+      JWT_ALGORITHM: HS256
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: 1440
+    ports:
+      - "8000:8000"
+    volumes:
+      - api_storage:/app/storage
+
+volumes:
+  postgres_data:
+  api_storage:
